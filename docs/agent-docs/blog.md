@@ -30,7 +30,7 @@ app/styles/
 ### Post Parsing (`app/blog/utils.ts`)
 
 **Core Types**:
-- `Metadata` — title, publishedAt (YYYY-MM-DD), hidden (boolean), order (number)
+- `Metadata` — title, publishedAt (YYYY-MM-DD), updatedAt (optional YYYY-MM-DD), hidden (boolean), order (number)
 - `MDXData` — metadata, slug, category, content (raw markdown string)
 
 **Key Functions**:
@@ -130,7 +130,7 @@ let components = {
 - **Home page** (`app/page.tsx`) — Calls `getSortedBlogPosts()`, renders recent posts with `BlogPosts` component
 - **Blog index** (`app/blog/page.tsx`) — Same, with pagination and filtering
 - **Blog post detail** (`app/blog/[category]/[slug]/page.tsx`) — Fetches single post, renders with `CustomMDX`
-- **Sitemap generator** (`app/sitemap.ts`) — Iterates all blog posts to build URLs
+- **Sitemap generator** (`app/sitemap.ts`) — Iterates all blog posts to build URLs. Post `lastmod` comes from `updatedAt` or `publishedAt`; static route `lastmod` comes from the git commit date of the file each route renders, never the build date
 
 ## Patterns & Conventions
 
@@ -143,6 +143,7 @@ let components = {
 ---
 title: My Post Title
 publishedAt: 2025-11-28
+updatedAt: 2025-12-01
 order: 1
 hidden: false
 ---
@@ -151,6 +152,10 @@ hidden: false
 
 Content with images, links, embeds...
 ```
+
+**Editing Published Posts**:
+- Set `updatedAt` to the edit date so the sitemap `lastmod` moves with the content
+- Leave it out on new posts; `publishedAt` is used
 
 **Hidden Posts**:
 - Set `hidden: true` to exclude from public site

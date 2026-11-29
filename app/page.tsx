@@ -5,7 +5,15 @@ import { notFound } from 'next/navigation'
 import { CustomMDX } from 'app/components/mdx'
 import config from 'config.json'
 import { Quote } from './components/extra'
+import type { Metadata } from 'next'
+import { baseUrl } from 'app/sitemap'
 const { contactInfo, app: { bulletPoints } } = config;
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: baseUrl,
+  },
+}
 
 const allBlogs = getSortedBlogPosts()
 

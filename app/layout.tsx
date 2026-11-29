@@ -20,8 +20,8 @@ export const metadata: Metadata = {
   keywords: ['Brian Phan', 'software engineer', 'OregonFlora', 'AI projects', 'blog', 'portfolio'],
   authors: [{ name: 'Brian Phan', url: baseUrl }],
   creator: 'Brian Phan',
+  // Canonical set per page: a root canonical here would apply to every route without one
   alternates: {
-    canonical: baseUrl,
     types: {
       'application/rss+xml': `${baseUrl}/rss.xml`,
     },

@@ -4,6 +4,7 @@ import path from 'path'
 type Metadata = {
   title: string
   publishedAt: string
+  updatedAt?: string
   hidden: boolean
   order: number
 }
@@ -98,6 +99,11 @@ export function getSortedBlogPosts(): MDXData[] {
     // If dates are equal, sort by order descending
     return (b.metadata.order as number) - (a.metadata.order as number)
   })
+}
+
+// Date a post last changed. updatedAt is set by hand when editing an old post.
+export function getPostLastModified(post: MDXData): string {
+  return post.metadata.updatedAt ?? post.metadata.publishedAt
 }
 
 export function getAboutPosts(): MDXData[] {

@@ -7,6 +7,9 @@ import { baseUrl } from '@/app/sitemap'
 export const metadata = {
   title: 'About Me',
   description: 'Read infomation about me.',
+  alternates: {
+    canonical: `${baseUrl}/about`,
+  },
   openGraph: {
     title: 'About Me',
     description: 'Read infomation about me.',
