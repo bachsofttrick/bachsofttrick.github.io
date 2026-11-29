@@ -1,5 +1,6 @@
 ---
 title: 'Resume'
+updatedAt: 2026-10-25
 ---
 #### WORK EXPERIENCE
 **Software Engineer** 10/2025 - present  

@@ -130,7 +130,7 @@ let components = {
 - **Home page** (`app/page.tsx`) — Calls `getSortedBlogPosts()`, renders recent posts with `BlogPosts` component
 - **Blog index** (`app/blog/page.tsx`) — Same, with pagination and filtering
 - **Blog post detail** (`app/blog/[category]/[slug]/page.tsx`) — Fetches single post, renders with `CustomMDX`
-- **Sitemap generator** (`app/sitemap.ts`) — Iterates all blog posts to build URLs. Post `lastmod` comes from `updatedAt` or `publishedAt`; static route `lastmod` comes from the git commit date of the file each route renders, never the build date
+- **Sitemap generator** (`app/sitemap.ts`) — Iterates all blog posts to build URLs. `lastmod` comes from `updatedAt` or `publishedAt`; `/` and `/blog` use the newest post date, `/about` and `/projects` use `updatedAt` in `resume.md` and `projects.md` frontmatter. A route without a declared date gets no `lastmod`
 
 ## Patterns & Conventions
 
@@ -156,6 +156,10 @@ Content with images, links, embeds...
 **Editing Published Posts**:
 - Set `updatedAt` to the edit date so the sitemap `lastmod` moves with the content
 - Leave it out on new posts; `publishedAt` is used
+
+**Editing About or Projects**:
+- Set `updatedAt` in the frontmatter of `app/about/resume.md` or `app/projects/projects.md`
+- Without it the sitemap omits `lastmod` for that route
 
 **Hidden Posts**:
 - Set `hidden: true` to exclude from public site

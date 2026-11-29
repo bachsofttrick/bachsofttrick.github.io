@@ -1,5 +1,6 @@
 ---
 title: 'Projects'
+updatedAt: 2026-11-26
 ---
 **[This Page](https://github.com/bachsofttrick/bachsofttrick.github.io)**
 - Built using NextJS, hosted on Github Pages.
