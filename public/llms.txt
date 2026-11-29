@@ -1,6 +1,6 @@
 # Brian Phan
 
-> I am a software engineer with multiple years of experience working on B2B and open source platforms. Currently I am one of the lead developers for OregonFlora, an open source botany research platform for Oregon State University. It is used statewide for information on conservation of plant diversity. I leverage Claude Code, Cursor, OpenCode to work on my app, and I enjoy building a fully working solution and owning a problem. I see every challenge as a chance to discover something new. Blog covers software engineering and AI projects, cooking, life, photography, and film (103 posts).
+> I am a software engineer with multiple years of experience working on B2B and open source platforms. Currently I am one of the lead developers for OregonFlora, an open source botany research platform for Oregon State University. It is used statewide for information on conservation of plant diversity. I leverage Claude Code, Cursor, OpenCode to work on my app, and I enjoy building a fully working solution and owning a problem. I see every challenge as a chance to discover something new. Blog covers software engineering and AI projects, cooking, life, photography, and film (106 posts).
 
 ## About
 
@@ -36,8 +36,11 @@
 
 - [Getting into a new hobby: Taking pictures](https://bachsofttrick.github.io/blog/Photography/241111): I recently got into a new hobby, which is photography. At first, I wasn't sure I would like it. Everyone seems to like taking so many photos nowadays, while I'm... (2024-11-11)
 
-## Tech (83 posts, recent 10 shown)
+## Tech (86 posts, recent 10 shown)
 
+- [Cerebras hackathon fail and its aftermath: Self-learning repository](https://bachsofttrick.github.io/blog/Tech/261125): After the hackathon from Cerebras, I have come to term with the fact that I suck at vibecoding complex piece of software. Burning through milions of tokens, and... (2026-11-25)
+- [LearnRusty: The child of Loop Engineering](https://bachsofttrick.github.io/blog/Tech/261103): Yesterday, a thought kept bugging my mind. I kept seeing everyone vibecoding, or more elegantly put, using agentic engineering, to create these amazing software... (2026-11-03)
+- [Goodbye Le Steu AI](https://bachsofttrick.github.io/blog/Tech/261029): Today, I declare that Le Steu AI is officially closed. It was fun while it lasted. But I want to focus on new ventures. So while Le Steu AI is closed, the landi... (2026-10-29)
 - [Chasing the goose](https://bachsofttrick.github.io/blog/Tech/261012): It is a wild day today. I got good news and bad news. The good news is that I fixed a nagging problem on my Robin Talks backend. Bad news is I got rejected for... (2026-10-12)
 - [Comparing PaaS: Vercel, Cloudflare, Wasmer.io, Render](https://bachsofttrick.github.io/blog/Tech/261010): For the past two weeks, I have been working on a small app of mine: Robin Talks, an AI agent that talks to you, helps you improve your English speaking skill by... (2026-10-10)
 - [Zed Editor experiment](https://bachsofttrick.github.io/blog/Tech/260922): After a week of trying out Zed Editor, I'm officially uninstalling it. I must admit, it is fast. Faster than VS Code in terms of boot time. It was written in Ru... (2026-09-22)
@@ -45,9 +48,6 @@
 - [Nhìn tôi này! Giờ tôi là technical co-founder rồi... được khoảng một tuần (AI-translated)](https://bachsofttrick.github.io/blog/Tech/260912-2): Tôi có một ước mơ từ tháng 3 năm 2026. Đó là tạo ra hoặc gia nhập một startup. Trong suốt 6 tháng qua, tôi đã làm nhiều thứ để học hỏi từ thế giới startup. Tạo... (2026-09-12)
 - [Look at me! I'm a technical co-founder now... for like a week](https://bachsofttrick.github.io/blog/Tech/260912): I have a dream since March 2026. It's to create or join a startup. Over the course of 6 months, I have done many things to learn from the startup world. Create... (2026-09-12)
 - [How to make VS Code go back to the old UI?](https://bachsofttrick.github.io/blog/Tech/260904): Repost from [Xe Isao] If you hate the new UI from Visual Studio Code, you can revert the design change by setting to unchecked, or in your settings.json. (2026-09-04)
-- [Free AI coding agent era](https://bachsofttrick.github.io/blog/Tech/260901): I think we are living in some of the best time for AI coding agents. Recently, I ditched Claude Code to see if I could make it with OpenCode and I was pleasantl... (2026-09-01)
-- [AI software factory and how everything is a chatbot](https://bachsofttrick.github.io/blog/Tech/260825): These past few days, I've been on a reading spree. I read many articles related to "AI software factory". It is an interesting concept where we treat creating s... (2026-08-25)
-- [Feedback on my digital twin post](https://bachsofttrick.github.io/blog/Tech/260823): After posting and now, reading the last post, I have come to the conclusion that, while GPT 5.6 Luna did a good job of writing it using my perspective, my voice... (2026-08-23)
 
 ## Machine-readable indexes
 
