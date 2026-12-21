@@ -187,6 +187,19 @@ const togglePlay = () => {
 - Author name appended with space prefix
 - No custom styling; relies on consumer's container styles
 
+### Summary Component (`app/components/mdx.tsx`)
+
+**Purpose**: Labeled TL;DR callout that answers the post title up front.
+
+**Renders**:
+```html
+<div class="summary"><p class="summary-label">TL;DR</p><p>text</p></div>
+```
+
+**Usage**: `<Summary>One-sentence answer to the post title.</Summary>` in markdown; registered as `Summary` in the MDX component map (full registry in blog.md). `tools/template.md` ships a commented usage example.
+
+**Styling**: `.summary` and `.summary-label` classes in `app/styles/mdx.css`.
+
 ## Data Flow
 
 1. **Navbar**:

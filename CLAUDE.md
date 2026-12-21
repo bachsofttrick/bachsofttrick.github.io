@@ -15,12 +15,14 @@ Showcase Brian Phan's work, projects, and technical writing. The site serves as 
 - Projects & resume live in `app/about/` and `app/projects/` as markdown files
 - Config is externalized in `config.json` at the root
 
-**Build flow**: `next build` → compiled to `build/` (static) → deployed via `gh-pages` to GitHub Pages.
+**Build flow**: `bun run build` → `prebuild` regenerates `public/llms.txt` and `public/llms-full.txt` via `tools/llms-gen.mjs` → `next build` → compiled to `build/` (static) → deployed via `gh-pages` to GitHub Pages.
 
 **Key Runtime Behaviors**:
 - Blog posts with `hidden: true` metadata are shown only in dev mode
 - All routes pre-rendered at build time using `generateStaticParams`
-- SEO metadata auto-generated from markdown frontmatter
+- SEO metadata auto-generated from markdown frontmatter; explicit `description`/`keywords` frontmatter overrides the auto-derived values (helpers in `app/blog/seo.ts`)
+- Post pages emit BlogPosting and BreadcrumbList JSON-LD; the home page emits WebSite JSON-LD alongside the root layout's Person script
+- `robots.txt` allows all crawlers plus an explicit allow rule for twelve AI/answer-engine crawlers (GPTBot, ClaudeBot, PerplexityBot, etc., see `app/robots.ts`)
 - Search/filtering is client-side using React state and MUI components
 
 ## Key Entry Points
@@ -31,13 +33,13 @@ Showcase Brian Phan's work, projects, and technical writing. The site serves as 
 - `app/blog/[category]/[slug]/page.tsx` — Individual blog post with dynamic metadata
 - `app/projects/page.tsx` — Projects showcase page (renders `app/projects/projects.md`)
 - `app/sitemap.ts` — Auto-generated XML sitemap for SEO
-- `app/robots.ts` — Auto-generated robots.txt
+- `app/robots.ts` — Auto-generated robots.txt; includes an explicit allow rule for AI/answer-engine crawlers
 
 ## Directory Structure
 
 ```
 app/
-├── blog/        # posts/[category]/[year]/[slug].md, index, dynamic route, utils.ts
+├── blog/        # posts/[category]/[year]/[slug].md, index, dynamic route, utils.ts, seo.ts (+ seo.test.ts)
 ├── components/  # nav.tsx, footer.tsx, posts.tsx, mdx.tsx, ImageCarousel.tsx, extra.tsx
 ├── styles/      # global.css, mdx.css, animations.css, carousel.css
 ├── about/       # resume.md + page.tsx
@@ -45,7 +47,7 @@ app/
 └── layout.tsx, page.tsx, sitemap.ts, robots.ts, not-found.tsx, rss.xml/route.ts
 
 public/images/   # about/, blog/[category]/[year]/[slug]/, projects/, music/
-tools/           # new-post.mjs, resize-image.mjs, gallery-gen.mjs, template.md
+tools/           # new-post.mjs, resize-image.mjs, gallery-gen.mjs, llms-gen.mjs, template.md
 config.json      # contact info, blog settings, tool options
 ```
 
@@ -59,7 +61,7 @@ Per-file responsibilities and category folders live in the module docs below.
 - Client components marked with `"use client"` at top (nav.tsx, posts.tsx, ImageCarousel.tsx)
 
 **Metadata & Imports**:
-- Each page exports `metadata` (title, description, openGraph); blog posts auto-generate in `generateMetadata`
+- Each page exports `metadata` (title, description, openGraph); blog posts auto-generate in `generateMetadata`, preferring explicit `description`/`keywords` frontmatter over auto-derived values (helpers in `app/blog/seo.ts`)
 - Base URL defined in `app/sitemap.ts`, imported across pages
 - Mix of `app/...` and `@/app/...` (baseUrl `.`); config via `import config from '@/config.json' with { type: 'json' }`
 
@@ -75,7 +77,8 @@ Frontmatter, post data flow, and content organization are documented in blog.md.
 ```bash
 bun install
 bun run dev        # http://localhost:3000
-bun run build      # Static output to build/
+bun test           # Unit tests (app/blog/seo.test.ts)
+bun run build      # Regenerates llms.txt/llms-full.txt (prebuild), then static output to build/
 bun run predeploy && bun run deploy   # Build, then push build/ to gh-pages
 bun run newpost <category> <title>     # Scaffold a post (see tooling.md)
 bun run image                          # Resize ./temp/ images to 720px height
@@ -90,6 +93,7 @@ Pipeline, config files, and dependency versions: see tooling.md.
 - Categories are flat: `/blog/[category]/[slug]`, no nested routes.
 - `config.json` drives contact info, highlighted posts, summary, and tool behavior; changes require a rebuild.
 - All routes pre-rendered as static HTML; `robots.txt`/`sitemap.xml` auto-generated from blog posts.
+- `llms.txt` and `llms-full.txt` regenerate automatically on every `bun run build` via the `prebuild` script; `bun run llms` remains for manual runs.
 - `hidden: true` posts appear only in dev mode (`checkPostIfHidden`).
 
 ## Module Detail Docs
@@ -98,4 +102,4 @@ Pipeline, config files, and dependency versions: see tooling.md.
 - [Components & UI](docs/agent-docs/components.md) — Navbar, Footer, BlogPosts filtering/pagination, MDX renderer
 - [Tooling & Build](docs/agent-docs/tooling.md) — New post scaffolding, image resizing, deployment pipeline
 
-<!-- docs-baseline: b1342a40c7078e06e286a5fa204ea15f2df13784 -->
+<!-- docs-baseline: 98c13a88d05a3a5ce77f6c1554deded4ff7ea5f5 -->
