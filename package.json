@@ -5,6 +5,7 @@
     "predeploy": "bun run build",
     "deploy": "gh-pages -d build --nojekyll",
     "dev": "next dev",
+    "prebuild": "node tools/llms-gen.mjs",
     "build": "next build",
     "start": "next start",
     "image": "node ./tools/resize-image.mjs",
