@@ -10,6 +10,32 @@
   object-fit: cover; /* Ensure proper scaling within container */
 }
 
+.summary {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border: 1px solid #d4d4d4;
+  border-radius: 8px;
+}
+
+.summary-label {
+  margin-bottom: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #737373;
+}
+
+@media (prefers-color-scheme: dark) {
+  .summary {
+    border-color: #404040;
+  }
+
+  .summary-label {
+    color: #a3a3a3;
+  }
+}
+
 @media (max-width: 768px) { /* Breakpoint for mobile devices */
   .image-container {
     flex-direction: column; /* Stack images vertically */
