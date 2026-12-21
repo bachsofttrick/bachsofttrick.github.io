@@ -5,6 +5,8 @@ type Metadata = {
   title: string
   publishedAt: string
   updatedAt?: string
+  description?: string
+  keywords?: string
   hidden: boolean
   order: number
 }
