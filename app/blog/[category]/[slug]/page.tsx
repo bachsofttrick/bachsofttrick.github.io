@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import { CustomMDX } from 'app/components/mdx'
-import { formatDate, getBlogPosts, checkPostIfHidden, MDXData, getPostDescription, extractPostImages } from 'app/blog/utils'
+import { formatDate, getBlogPosts, checkPostIfHidden, MDXData, extractPostImages } from 'app/blog/utils'
+import { getSeoDescription, getSeoKeywords, buildBlogPostingJsonLd, buildBreadcrumbJsonLd } from 'app/blog/seo'
 import { baseUrl } from 'app/sitemap'
 import config from '@/config.json' with { type: 'json' };
 
@@ -37,11 +38,11 @@ export function generateMetadata({ params }: { params: MDXData }) {
   }
 
   const { title, publishedAt } = post.metadata;
-  const description = getPostDescription(post.content, maxDescLength)
+  const description = getSeoDescription(post, maxDescLength)
   const url = `${baseUrl}/blog/${post.category}/${post.slug}`
   const images = extractPostImages(post.content, baseUrl)
   const ogImages = images.length > 0 ? images.slice(0, 4) : [defaultOgImage]
-  const keywords = [post.category, 'Brian Phan', 'blog', title]
+  const keywords = getSeoKeywords(post)
 
   return {
     title,
@@ -77,29 +78,26 @@ export default function Blog({ params }: { params: MDXData }) {
     notFound()
   }
 
-  const description = getPostDescription(post.content, maxDescLength)
-  const url = `${baseUrl}/blog/${post.category}/${post.slug}`
-  const images = extractPostImages(post.content, baseUrl)
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'BlogPosting',
-    headline: post.metadata.title,
-    description,
-    datePublished: post.metadata.publishedAt,
-    author: {
-      '@type': 'Person',
-      name: 'Brian Phan',
-      url: baseUrl,
-    },
-    mainEntityOfPage: url,
-    ...(images.length > 0 ? { image: images.slice(0, 4) } : {}),
-  }
+  const blogPostingJsonLd = buildBlogPostingJsonLd(post, {
+    maxDescriptionLength: maxDescLength,
+    fallbackImage: defaultOgImage,
+  })
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: 'Home', url: baseUrl },
+    { name: 'Blog', url: `${baseUrl}/blog` },
+    { name: post.category, url: `${baseUrl}/blog/${post.category}` },
+    { name: post.metadata.title, url: `${baseUrl}/blog/${post.category}/${post.slug}` },
+  ])
 
   return (
     <section>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(blogPostingJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
       <h1 className="title font-semibold text-2xl tracking-tighter">
         {post.metadata.title}
