@@ -7,6 +7,23 @@ export default function robots() {
         userAgent: '*',
         allow: '/'
       },
+      {
+        userAgent: [
+          'GPTBot',
+          'OAI-SearchBot',
+          'ChatGPT-User',
+          'ClaudeBot',
+          'Claude-Web',
+          'anthropic-ai',
+          'PerplexityBot',
+          'Google-Extended',
+          'Applebot',
+          'Applebot-Extended',
+          'meta-externalagent',
+          'Bytespider'
+        ],
+        allow: '/'
+      },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,
   }
