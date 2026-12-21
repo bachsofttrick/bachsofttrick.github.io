@@ -7,6 +7,7 @@ import config from 'config.json'
 import { Quote } from './components/extra'
 import type { Metadata } from 'next'
 import { baseUrl } from 'app/sitemap'
+import { buildWebsiteJsonLd } from 'app/blog/seo'
 const { contactInfo, app: { bulletPoints } } = config;
 
 export const metadata: Metadata = {
@@ -25,6 +26,10 @@ const post = getAboutPosts();
 export default function Page() {
   return (
     <section>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(buildWebsiteJsonLd({ name: 'Brian Phan' })) }}
+      />
       <h1 className="mb-8 text-2xl font-semibold tracking-tighter">
         Brian Phan
       </h1>
