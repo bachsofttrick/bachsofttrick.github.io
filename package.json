@@ -5,6 +5,7 @@
     "predeploy": "bun run build",
     "deploy": "gh-pages -d build --nojekyll",
     "dev": "next dev",
+    "prebuild": "node tools/llms-gen.mjs",
     "build": "next build",
     "start": "next start",
     "image": "node ./tools/resize-image.mjs",
@@ -35,6 +36,7 @@
     "typescript": "5.3.3"
   },
   "devDependencies": {
+    "@types/bun": "^1.5.0",
     "cspell": "^10.3.0"
   }
 }

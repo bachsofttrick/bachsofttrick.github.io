@@ -12,7 +12,9 @@ app/blog/
 │   │   │   └── [slug].md    # Individual posts
 │   ├── [category]/[slug]/page.tsx
 │   ├── page.tsx              # Blog index with filters
-│   └── utils.ts              # Post parsing and indexing
+│   ├── utils.ts              # Post parsing and indexing
+│   └── seo.ts               # SEO description/keywords/JSON-LD helpers
+app/blog/seo.test.ts          # Unit tests for the SEO helpers (bun test)
 app/components/
 └── mdx.tsx                   # MDX renderer with custom components
 app/styles/
@@ -22,6 +24,7 @@ app/styles/
 ## Entry Points
 
 - `app/blog/utils.ts` — All post parsing and indexing logic
+- `app/blog/seo.ts` — SEO description/keywords resolution and JSON-LD builders (unit tested by `app/blog/seo.test.ts`)
 - `app/components/mdx.tsx` — MDX rendering and custom component registry
 - `app/blog/[category]/[slug]/page.tsx` — Dynamic route handler
 
@@ -30,7 +33,7 @@ app/styles/
 ### Post Parsing (`app/blog/utils.ts`)
 
 **Core Types**:
-- `Metadata` — title, publishedAt (YYYY-MM-DD), updatedAt (optional YYYY-MM-DD), hidden (boolean), order (number)
+- `Metadata` — title, publishedAt (YYYY-MM-DD), updatedAt (optional YYYY-MM-DD), hidden (boolean), order (number), description (optional string, explicit SEO summary), keywords (optional comma-separated string)
 - `MDXData` — metadata, slug, category, content (raw markdown string)
 
 **Key Functions**:
@@ -64,6 +67,7 @@ app/styles/
 - `Table` — Renders markdown tables
 - `createHeading(level, type)` — Dynamically creates h1-h6 with anchor links (`#slug`)
 - `Quote` — Renders italicized quote with optional author attribution
+- `Summary` — Renders a labeled "TL;DR" callout from `<Summary>text</Summary>`; styled by `.summary`/`.summary-label` in `app/styles/mdx.css`
 - `slugify(str)` — Converts heading text to URL-safe slug (lowercase, replace spaces/special chars)
 
 **MDXRemote Integration**:
@@ -78,7 +82,7 @@ let components = {
   img: Image,
   a: CustomLink,
   code: Code,
-  Table, YoutubeEmbed, DoubleYtEmbed, Gallery, Carousel, Quote,
+  Table, YoutubeEmbed, DoubleYtEmbed, Gallery, Carousel, Quote, ElementInTwoCols, Summary,
 }
 ```
 
@@ -90,8 +94,9 @@ let components = {
 
 **Metadata Generation**:
 - `generateMetadata({ params })` finds matching post by category & slug
-- Extracts title, publishedAt, description (first 200 chars of content)
-- Sets OpenGraph metadata: title, description, type: 'article', publishedTime, section (category), url
+- Description and keywords resolve through `app/blog/seo.ts`: `getSeoDescription` prefers a frontmatter `description` and falls back to `getPostDescription` (first `maxDescLength` chars of content); `getSeoKeywords` prefers comma-separated frontmatter `keywords` and falls back to the auto list
+- Sets OpenGraph metadata: title, description, type: 'article', publishedTime, section (category), url, images (post images, else the portrait fallback)
+- The page body also emits two JSON-LD scripts: `buildBlogPostingJsonLd` (BlogPosting with dateModified from `updatedAt` else `publishedAt`, author/publisher Person, image with fallback, keywords) and `buildBreadcrumbJsonLd` (Home > Blog > Category > Post with absolute URLs)
 
 ## Data Flow
 
@@ -127,7 +132,7 @@ let components = {
 
 ## Consumers
 
-- **Home page** (`app/page.tsx`) — Calls `getSortedBlogPosts()`, renders recent posts with `BlogPosts` component
+- **Home page** (`app/page.tsx`) — Calls `getSortedBlogPosts()`, renders recent posts with `BlogPosts` component; emits a WebSite JSON-LD script (`buildWebsiteJsonLd`) alongside the root layout's Person script
 - **Blog index** (`app/blog/page.tsx`) — Same, with pagination and filtering
 - **Blog post detail** (`app/blog/[category]/[slug]/page.tsx`) — Fetches single post, renders with `CustomMDX`
 - **Sitemap generator** (`app/sitemap.ts`) — Iterates all blog posts to build URLs. `lastmod` comes from `updatedAt` or `publishedAt`; `/` and `/blog` use the newest post date, `/about` and `/projects` use `updatedAt` in `resume.md` and `projects.md` frontmatter. A route without a declared date gets no `lastmod`
@@ -152,6 +157,13 @@ hidden: false
 
 Content with images, links, embeds...
 ```
+
+- Optional commented placeholders (see `tools/template.md`): `# description:` and `# keywords:` for explicit SEO values, plus a commented `<Summary>` TL;DR example
+
+**SEO Frontmatter Overrides**:
+- `description:` — hand-written post summary; used verbatim (after trim) for page metadata, JSON-LD, and the llms.txt summaries. Falls back to auto-truncated content when absent or whitespace-only
+- `keywords:` — comma-separated list; entries are trimmed and empty ones dropped. Falls back to the auto list `[category, 'Brian Phan', 'blog', title]` when absent or effectively empty
+- Both fields are optional; omitting them keeps the auto behavior
 
 **Editing Published Posts**:
 - Set `updatedAt` to the edit date so the sitemap `lastmod` moves with the content

@@ -25,7 +25,7 @@ app/declarations.d.ts    # TypeScript CSS module declarations
 - `tools/new-post.mjs` — Manual invocation: `bun run newpost <category> <title>`
 - `tools/resize-image.mjs` — Manual invocation: `bun run image`
 - `tools/gallery-gen.mjs` — Manual invocation: `node tools/gallery-gen.mjs <category> <date> [-c] [-g]`
-- `tools/llms-gen.mjs` — Manual invocation: `bun run llms [--full]`
+- `tools/llms-gen.mjs` — Automatic via the `prebuild` script on every `bun run build`; also manual: `bun run llms`
 
 ## Architecture / Key Components
 
@@ -63,8 +63,14 @@ title: {title}
 publishedAt: {YYYY-MM-DD}
 order: {auto-incremented}
 hidden: false
+# description:
+# keywords:
 ---
+
+<!-- <Summary>One-sentence answer to the post title goes here.</Summary> -->
 ```
+
+The commented `description:`/`keywords:` lines and the `<Summary>` example come from `tools/template.md`; uncomment them to set an explicit SEO description, keywords, and a TL;DR callout.
 
 **Key Functions**:
 - `getValueFromConfig(key)` — Maps category shortcut (t, c, l, p, f) to full name
@@ -113,13 +119,14 @@ node tools/gallery-gen.mjs <category> <date> [-c] [-g]
 
 ### LLMs.txt Generator (`tools/llms-gen.mjs`)
 
-**Purpose**: Generate `public/llms.txt` (curated: recent N posts per category) and `public/llms-full.txt` (exhaustive, behind `--full` flag) so AI assistants can discover and cite the site. Both files deploy automatically since Next.js copies `public/` to `build/`.
+**Purpose**: Generate `public/llms.txt` (curated: recent N posts per category) and `public/llms-full.txt` (exhaustive: all posts) so AI assistants can discover and cite the site. Both files are written on every run; the tool is wired as the `prebuild` script, so `bun run build` regenerates both before `next build`. Both files deploy automatically since Next.js copies `public/` to `build/`.
 
 **Invocation**:
 ```bash
-bun run llms           # curated public/llms.txt
-bun run llms -- --full # also writes exhaustive public/llms-full.txt
+bun run build   # prebuild runs the generator automatically (writes both files)
+bun run llms    # manual run (also writes both files)
 ```
+The old `--full` flag is gone; there are no flags.
 
 **Configuration** (from `config.json` `tools.llms`):
 - `output`: `"public/llms.txt"` — curated file path
@@ -130,8 +137,9 @@ bun run llms -- --full # also writes exhaustive public/llms-full.txt
 **Behavior**:
 1. Reads `baseUrl` from `app/sitemap.ts` (single source of truth, regex-parsed)
 2. Walks `app/blog/posts/[Category]/[YY]/[slug].md`, parses frontmatter, skips `hidden: true`
-3. Sorts by `publishedAt` descending, strips markdown to one-line summaries
+3. Sorts by `publishedAt` descending; per-post summaries prefer the frontmatter `description` and fall back to a stripped-markdown one-line summary
 4. Emits header from `config.json` (`personalSummary`, `contactInfo`), one section per category, footer pointing to `sitemap.xml` and `rss.xml`
+5. Writes both files on every run: curated `llms.txt` (capped at `postsPerCategory` per category) and exhaustive `llms-full.txt`
 
 ### Image Resizing (`tools/resize-image.mjs`)
 **Purpose**: Batch resize images to standard height (720px) for blog posts.
@@ -169,23 +177,32 @@ bun run image
     "predeploy": "bun run build",
     "deploy": "gh-pages -d build --nojekyll",
     "dev": "next dev",
+    "prebuild": "node tools/llms-gen.mjs",
     "build": "next build",
     "start": "next start",
     "image": "node ./tools/resize-image.mjs",
-    "newpost": "node ./tools/new-post.mjs"
+    "newpost": "node ./tools/new-post.mjs",
+    "llms": "node tools/llms-gen.mjs",
+    "galleryg": "node tools/gallery-gen.mjs",
+    "spell": "cspell"
   }
 }
 ```
 
 **Scripts**:
 - `dev` — Start dev server on :3000
-- `build` — Compile Next.js to static output in `build/`
+- `prebuild` — Hook that runs before `build`; regenerates `public/llms.txt` and `public/llms-full.txt`
+- `build` — Compile Next.js to static output in `build/` (llms generation runs first via prebuild)
 - `start` — Run static server (rarely used)
 - `predeploy` — Hook that runs before `deploy` (runs build first)
 - `deploy` — Push `build/` folder to `gh-pages` branch via `gh-pages` library
 - `image` — Run image resize tool
 - `newpost` — Run new post scaffolding tool
-- `llms` — Run llms.txt generator tool
+- `llms` — Run llms.txt generator manually (same as prebuild)
+- `galleryg` — Run gallery tag generator tool
+- `spell` — Run cspell spell check
+
+**Unit tests**: `app/blog/seo.test.ts` (17 tests, Bun test runner) covers the SEO helpers; run with `bun test`. `@types/bun` is the devDependency backing the test types.
 
 **next.config.js**:
 ```javascript
@@ -255,10 +272,11 @@ module.exports = {
 
 **Build & Deployment**:
 1. `bun run predeploy` → `bun run build` (if run directly, else automatic)
-2. Next.js reads all markdown files, pre-renders routes via `generateStaticParams`
-3. Output: `build/` folder with static HTML, CSS, JS
-4. `bun run deploy` → `gh-pages -d build` pushes to GitHub Pages branch
-5. GitHub Pages serves from `https://bachsofttrick.github.io/`
+2. `prebuild` runs `tools/llms-gen.mjs`, regenerating `public/llms.txt` and `public/llms-full.txt`
+3. Next.js reads all markdown files, pre-renders routes via `generateStaticParams`
+4. Output: `build/` folder with static HTML, CSS, JS
+5. `bun run deploy` → `gh-pages -d build` pushes to GitHub Pages branch
+6. GitHub Pages serves from `https://bachsofttrick.github.io/`
 
 ## Dependencies
 
@@ -284,6 +302,9 @@ module.exports = {
 **Image Processing**:
 - `sharp@^0.34.5` — Image resizing library (CLI tool)
 
+**Testing**:
+- `@types/bun@^1.5.0` (devDependency) — Types for the Bun test runner used by `app/blog/seo.test.ts` (`bun test`)
+
 **Deployment**:
 - `gh-pages@^6.3.0` — Publish `build/` to GitHub Pages branch
 
@@ -308,6 +329,7 @@ module.exports = {
 - Tools read config dynamically at runtime
 
 **Deployment Pipeline**:
+- `prebuild` hook regenerates `llms.txt`/`llms-full.txt` before every build, so new posts ship to AI indexes without remembering to run the tool manually
 - `predeploy` hook ensures build runs before deploy
 - `--nojekyll` flag tells GitHub Pages to serve files as-is (no Jekyll processing)
 - All build artifacts in `build/` folder (gitignored in source)

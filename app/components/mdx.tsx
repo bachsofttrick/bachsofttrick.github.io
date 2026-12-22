@@ -172,6 +172,15 @@ function createHeading(level: number, type = '') {
   return Heading
 }
 
+function Summary({ children }: { children?: React.ReactNode }) {
+  return (
+    <div className="summary">
+      <p className="summary-label">TL;DR</p>
+      <p>{children}</p>
+    </div>
+  )
+}
+
 // Add more components here
 let components = {
   h1: createHeading(1),
@@ -190,6 +199,7 @@ let components = {
   Quote,
   Carousel,
   ElementInTwoCols,
+  Summary,
 }
 
 export function CustomMDX(props: { type?: string, source: string, components?: any }) {

@@ -1,6 +1,6 @@
-// Generates llms.txt (curated) and optionally llms-full.txt (exhaustive)
+// Generates llms.txt (curated) and llms-full.txt (exhaustive)
 // from blog posts, so AI assistants can discover and cite this site.
-// Usage: node tools/llms-gen.mjs [--full]
+// Usage: node tools/llms-gen.mjs
 // Output paths, description length, and per-category post limit
 // come from config.json tools.llms.
 
@@ -8,8 +8,6 @@ import fs from 'fs';
 import path from 'path';
 import config from '../config.json' with { type: 'json' };
 const { contactInfo, app: { personalSummary }, tools: { llms } } = config;
-
-const includeFull = process.argv.includes('--full');
 
 function getBaseUrl() {
     const sitemapPath = path.join(process.cwd(), 'app', 'sitemap.ts');
@@ -70,12 +68,15 @@ function getAllPosts() {
                 .forEach((file) => {
                     const parsed = parseFrontmatter(fs.readFileSync(path.join(yearDir, file), 'utf-8'));
                     if (!parsed || parsed.metadata.hidden) return;
+                    const description = typeof parsed.metadata.description === 'string'
+                        ? parsed.metadata.description.trim()
+                        : '';
                     posts.push({
                         title: parsed.metadata.title,
                         publishedAt: parsed.metadata.publishedAt,
                         category,
                         slug: path.basename(file, path.extname(file)),
-                        summary: summarize(parsed.content),
+                        summary: description || summarize(parsed.content),
                     });
                 });
         });
@@ -132,18 +133,16 @@ function main() {
     fs.writeFileSync(outputPath, curated);
     console.log(`Wrote ${outputPath} (${posts.length} posts indexed)`);
 
-    // Exhaustive file behind --full flag
-    if (includeFull) {
-        let full = header + '\n';
-        Object.keys(byCategory).sort().forEach((category) => {
-            full += `## ${category} (${byCategory[category].length} posts)\n\n`;
-            full += byCategory[category].map((post) => postLine(post, baseUrl)).join('\n') + '\n\n';
-        });
-        full += footer;
-        const fullPath = path.join(process.cwd(), llms.fullOutput);
-        fs.writeFileSync(fullPath, full);
-        console.log(`Wrote ${fullPath}`);
-    }
+    // Exhaustive file: all posts per category
+    let full = header + '\n';
+    Object.keys(byCategory).sort().forEach((category) => {
+        full += `## ${category} (${byCategory[category].length} posts)\n\n`;
+        full += byCategory[category].map((post) => postLine(post, baseUrl)).join('\n') + '\n\n';
+    });
+    full += footer;
+    const fullPath = path.join(process.cwd(), llms.fullOutput);
+    fs.writeFileSync(fullPath, full);
+    console.log(`Wrote ${fullPath}`);
 }
 
 main();
